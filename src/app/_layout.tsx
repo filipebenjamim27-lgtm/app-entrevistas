@@ -1,18 +1,74 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from 'expo-router';
+import { SQLiteProvider } from 'expo-sqlite';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { inicializarBanco } from '@/database/database';
 
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <SQLiteProvider
+      databaseName="entrevistas.db"
+      onInit={inicializarBanco}
+    >
+      <Stack>
+        <Stack.Screen
+          name="index"
+          options={{ title: 'Início' }}
+        />
+
+        <Stack.Screen
+          name="entrevistados"
+          options={{ title: 'Entrevistados' }}
+        />
+
+        <Stack.Screen
+          name="novo-entrevistado"
+          options={{ title: 'Novo entrevistado' }}
+        />
+
+        <Stack.Screen
+          name="entrevistado"
+          options={{ title: 'Entrevistado' }}
+        />
+
+        <Stack.Screen
+          name="nova-entrevista"
+          options={{ title: 'Nova entrevista' }}
+        />
+
+        <Stack.Screen
+          name="gps"
+          options={{ title: 'Localização GPS' }}
+        />
+
+        <Stack.Screen
+          name="mapa"
+          options={{ title: 'Mapa' }}
+        />
+
+        <Stack.Screen
+  name="editar-entrevistado"
+  options={{ title: 'Editar entrevistado' }}
+/>
+
+<Stack.Screen
+  name="editar-entrevista"
+  options={{ title: 'Editar entrevista' }}
+/>
+
+<Stack.Screen
+  name="Sincronizacao"
+  options={{ title: 'Sincronização' }}
+/>
+<Stack.Screen
+  name="relatorios"
+  options={{ title: 'Relatórios' }}
+/>
+
+<Stack.Screen
+  name="exportar"
+  options={{ title: 'Exportar dados' }}
+/>
+      </Stack>
+    </SQLiteProvider>
   );
 }
