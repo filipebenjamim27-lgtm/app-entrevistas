@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+    <defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE3D4"/><stop offset="1" stop-color="#8DB59A"/></linearGradient></defs>
+    <rect width="400" height="300" fill="url(#c)"/><path d="M0 230 H400 V300 H0Z" fill="#5B7F6A"/>
+        <g transform="translate(40 150)">
+          <ellipse cx="0" cy="0" rx="42" ry="30" fill="#2F4F3A"/>
+          <path d="M0 20 L-18 85 M0 20 L0 85 M0 20 L20 85 M-8 40 L-30 85 M8 40 L32 85" stroke="#3B2418" stroke-width="3" fill="none"/></g><g transform="translate(110 165)">
+          <ellipse cx="0" cy="0" rx="42" ry="30" fill="#2F4F3A"/>
+          <path d="M0 20 L-18 85 M0 20 L0 85 M0 20 L20 85 M-8 40 L-30 85 M8 40 L32 85" stroke="#3B2418" stroke-width="3" fill="none"/></g><g transform="translate(190 150)">
+          <ellipse cx="0" cy="0" rx="42" ry="30" fill="#2F4F3A"/>
+          <path d="M0 20 L-18 85 M0 20 L0 85 M0 20 L20 85 M-8 40 L-30 85 M8 40 L32 85" stroke="#3B2418" stroke-width="3" fill="none"/></g><g transform="translate(260 165)">
+          <ellipse cx="0" cy="0" rx="42" ry="30" fill="#2F4F3A"/>
+          <path d="M0 20 L-18 85 M0 20 L0 85 M0 20 L20 85 M-8 40 L-30 85 M8 40 L32 85" stroke="#3B2418" stroke-width="3" fill="none"/></g><g transform="translate(330 150)">
+          <ellipse cx="0" cy="0" rx="42" ry="30" fill="#2F4F3A"/>
+          <path d="M0 20 L-18 85 M0 20 L0 85 M0 20 L20 85 M-8 40 L-30 85 M8 40 L32 85" stroke="#3B2418" stroke-width="3" fill="none"/></g>
+        <path d="M0 262 Q200 250 400 265" stroke="#A9C9D6" stroke-width="3" fill="none"/>
+    
+  </svg>
