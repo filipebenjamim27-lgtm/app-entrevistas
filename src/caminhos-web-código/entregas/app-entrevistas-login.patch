@@ -1,0 +1,322 @@
+From 2971457c2277c3f7b0d0854933b85b5ea8af063d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Caminhos=20do=20Rec=C3=B4ncavo?= <equipe@exemplo.org>
+Date: Wed, 16 Dec 2026 17:30:24 +0000
+Subject: [PATCH] Login da equipe antes de sincronizar (banco fechado com RLS)
+
+---
+ .gitignore                |   4 +
+ lib/supabase.ts           |  14 ++-
+ services/syncService.ts   |  19 ++++
+ src/app/sincronizacao.tsx | 179 +++++++++++++++++++++++++++++++++++++-
+ 4 files changed, 211 insertions(+), 5 deletions(-)
+
+diff --git a/.gitignore b/.gitignore
+index 4b00baf..63a4db3 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -41,3 +41,7 @@ example
+ # generated native folders
+ /ios
+ /android
++
++# segredos e configuração local (nunca no git)
++.env
++.env*.local
+diff --git a/lib/supabase.ts b/lib/supabase.ts
+index 8ac7696..8d1efd7 100644
+--- a/lib/supabase.ts
++++ b/lib/supabase.ts
+@@ -8,7 +8,19 @@ const supabaseUrl =
+ const supabasePublishableKey =
+   process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+ 
++/**
++ * O banco só aceita usuários logados que estejam na tabela "administradores"
++ * (ver supabase/seguranca.sql no projeto do site). A sessão fica só na memória:
++ * ao fechar o app, é preciso entrar de novo antes de sincronizar.
++ */
+ export const supabase = createClient(
+   supabaseUrl,
+-  supabasePublishableKey
++  supabasePublishableKey,
++  {
++    auth: {
++      persistSession: false,
++      autoRefreshToken: true,
++      detectSessionInUrl: false,
++    },
++  }
+ );
+\ No newline at end of file
+diff --git a/services/syncService.ts b/services/syncService.ts
+index 0f4cdc5..6c28e07 100644
+--- a/services/syncService.ts
++++ b/services/syncService.ts
+@@ -850,9 +850,28 @@ async function sincronizarExclusoes(
+  * Assim preservamos a ordem das relações
+  * entre as tabelas.
+  */
++export class LoginNecessarioError extends Error {
++  constructor() {
++    super('Entre com sua conta da equipe antes de sincronizar.');
++    this.name = 'LoginNecessarioError';
++  }
++}
++
+ export async function sincronizarEntrevistados(
+   db: SQLiteDatabase
+ ) {
++  /**
++   * Sem login, o banco recusa tudo. Paramos antes
++   * para não marcar erro em cada item da fila.
++   */
++  const {
++    data: { session },
++  } = await supabase.auth.getSession();
++
++  if (!session) {
++    throw new LoginNecessarioError();
++  }
++
+   let totalSincronizados = 0;
+ 
+   /**
+diff --git a/src/app/sincronizacao.tsx b/src/app/sincronizacao.tsx
+index 873c7c7..f97acfa 100644
+--- a/src/app/sincronizacao.tsx
++++ b/src/app/sincronizacao.tsx
+@@ -7,13 +7,18 @@ import {
+     Pressable,
+     StyleSheet,
+     Text,
++    TextInput,
+     View,
+ } from 'react-native';
+ 
+ import { router, useFocusEffect } from 'expo-router';
+ import { useSQLiteContext } from 'expo-sqlite';
+ 
+-import { sincronizarEntrevistados } from '@/../services/syncService';
++import {
++  LoginNecessarioError,
++  sincronizarEntrevistados,
++} from '@/../services/syncService';
++import { supabase } from '@/../lib/supabase';
+ 
+ type ItemFila = {
+   id: number;
+@@ -31,6 +36,68 @@ export default function SincronizacaoScreen() {
+   const [itens, setItens] = useState<ItemFila[]>([]);
+   const [carregando, setCarregando] = useState(true);
+   const [sincronizando, setSincronizando] = useState(false);
++  const [emailLogado, setEmailLogado] = useState<string | null>(null);
++  const [email, setEmail] = useState('');
++  const [senha, setSenha] = useState('');
++  const [entrando, setEntrando] = useState(false);
++
++  const carregarSessao = useCallback(async () => {
++    const { data } = await supabase.auth.getSession();
++    setEmailLogado(data.session?.user.email ?? null);
++  }, []);
++
++  async function entrar() {
++    if (!email.trim() || !senha) {
++      Alert.alert('Login', 'Preencha e-mail e senha.');
++      return;
++    }
++
++    try {
++      setEntrando(true);
++
++      const { data, error } =
++        await supabase.auth.signInWithPassword({
++          email: email.trim(),
++          password: senha,
++        });
++
++      if (error) {
++        throw error;
++      }
++
++      const { data: admin, error: erroAdmin } =
++        await supabase.rpc('e_admin');
++
++      if (erroAdmin || admin !== true) {
++        await supabase.auth.signOut();
++        // mesma mensagem da senha errada: não confirma a quem tenta
++        // adivinhar que a senha estava certa
++        throw new Error('Invalid login credentials');
++      }
++
++      setSenha('');
++      setEmailLogado(data.user?.email ?? email.trim());
++    } catch (error) {
++      Alert.alert(
++        'Não foi possível entrar',
++        error instanceof Error &&
++          /invalid login/i.test(error.message)
++          ? 'E-mail ou senha incorretos, ou conta sem acesso de administrador.'
++          : String(
++              error instanceof Error
++                ? error.message
++                : error
++            )
++      );
++    } finally {
++      setEntrando(false);
++    }
++  }
++
++  async function sair() {
++    await supabase.auth.signOut();
++    setEmailLogado(null);
++  }
+ 
+   const carregarFila = useCallback(async () => {
+     try {
+@@ -66,7 +133,8 @@ export default function SincronizacaoScreen() {
+   useFocusEffect(
+     useCallback(() => {
+       carregarFila();
+-    }, [carregarFila])
++      carregarSessao();
++    }, [carregarFila, carregarSessao])
+   );
+ 
+   async function executarSincronizacao() {
+@@ -85,6 +153,12 @@ export default function SincronizacaoScreen() {
+           : `${quantidade} entrevistado(s) sincronizado(s) com sucesso.`
+       );
+     } catch (error) {
++      if (error instanceof LoginNecessarioError) {
++        setEmailLogado(null);
++        Alert.alert('Login necessário', error.message);
++        return;
++      }
++
+       console.error(
+         'Erro na sincronização:',
+         error
+@@ -175,13 +249,66 @@ export default function SincronizacaoScreen() {
+         </Text>
+       </View>
+ 
++      {emailLogado ? (
++        <View style={styles.sessao}>
++          <Text style={styles.sessaoTexto}>
++            Conectado como {emailLogado}
++          </Text>
++
++          <Pressable onPress={sair}>
++            <Text style={styles.sessaoSair}>Sair</Text>
++          </Pressable>
++        </View>
++      ) : (
++        <View style={styles.loginBox}>
++          <Text style={styles.loginTitulo}>
++            Entre para sincronizar
++          </Text>
++
++          <TextInput
++            style={styles.input}
++            placeholder="E-mail da equipe"
++            autoCapitalize="none"
++            autoCorrect={false}
++            keyboardType="email-address"
++            textContentType="username"
++            value={email}
++            onChangeText={setEmail}
++          />
++
++          <TextInput
++            style={styles.input}
++            placeholder="Senha"
++            secureTextEntry
++            textContentType="password"
++            value={senha}
++            onChangeText={setSenha}
++            onSubmitEditing={entrar}
++          />
++
++          <Pressable
++            style={[
++              styles.syncButton,
++              entrando && styles.disabledButton,
++            ]}
++            onPress={entrar}
++            disabled={entrando}
++          >
++            <Text style={styles.syncButtonText}>
++              {entrando ? 'Entrando...' : 'Entrar'}
++            </Text>
++          </Pressable>
++        </View>
++      )}
++
+       <Pressable
+         style={[
+           styles.syncButton,
+-          sincronizando && styles.disabledButton,
++          (sincronizando || !emailLogado) &&
++            styles.disabledButton,
+         ]}
+         onPress={executarSincronizacao}
+-        disabled={sincronizando}
++        disabled={sincronizando || !emailLogado}
+       >
+         {sincronizando ? (
+           <View style={styles.syncLoading}>
+@@ -478,6 +605,50 @@ const styles = StyleSheet.create({
+     marginBottom: 5,
+   },
+ 
++  sessao: {
++    flexDirection: 'row',
++    justifyContent: 'space-between',
++    alignItems: 'center',
++    marginBottom: 12,
++  },
++
++  sessaoTexto: {
++    fontSize: 14,
++    color: '#1f6f54',
++    fontWeight: 'bold',
++    flex: 1,
++  },
++
++  sessaoSair: {
++    fontSize: 14,
++    color: '#a33',
++    fontWeight: 'bold',
++    marginLeft: 10,
++  },
++
++  loginBox: {
++    backgroundColor: '#ffffff',
++    borderRadius: 12,
++    padding: 16,
++    marginBottom: 15,
++  },
++
++  loginTitulo: {
++    fontSize: 16,
++    fontWeight: 'bold',
++    marginBottom: 10,
++  },
++
++  input: {
++    borderWidth: 1,
++    borderColor: '#d5d5d5',
++    borderRadius: 8,
++    padding: 12,
++    fontSize: 15,
++    marginBottom: 10,
++    backgroundColor: '#fafafa',
++  },
++
+   backButtonText: {
+     color: '#555',
+     fontSize: 16,
+-- 
+2.43.0
+

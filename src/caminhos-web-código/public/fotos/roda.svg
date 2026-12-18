@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+    <defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9B872"/><stop offset="1" stop-color="#B5532D"/></linearGradient></defs>
+    <rect width="400" height="300" fill="url(#c)"/><path d="M0 240 H400 V300 H0Z" fill="#6B3A22"/>
+        <g transform="translate(60 170)">
+          <circle cx="0" cy="0" r="14" fill="#3B2418"/>
+          <path d="M-26 70 Q0 0 26 70Z" fill="#F6EFE3"/></g><g transform="translate(130 178)">
+          <circle cx="0" cy="0" r="14" fill="#3B2418"/>
+          <path d="M-26 70 Q0 10 26 70Z" fill="#F2C14E"/></g><g transform="translate(200 170)">
+          <circle cx="0" cy="0" r="14" fill="#3B2418"/>
+          <path d="M-26 70 Q0 0 26 70Z" fill="#D98C8C"/></g><g transform="translate(270 178)">
+          <circle cx="0" cy="0" r="14" fill="#3B2418"/>
+          <path d="M-26 70 Q0 10 26 70Z" fill="#F6EFE3"/></g><g transform="translate(340 170)">
+          <circle cx="0" cy="0" r="14" fill="#3B2418"/>
+          <path d="M-26 70 Q0 0 26 70Z" fill="#7FB3C9"/></g>
+        <circle cx="200" cy="90" r="30" fill="#FFF3D6" opacity=".8"/>
+    
+  </svg>

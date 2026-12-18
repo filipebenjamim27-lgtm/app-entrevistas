@@ -1,0 +1,65 @@
+/*
+ * Identidade visual "Recôncavo"
+ * massapê (terra escura do canavial) · barro/terracota · dendê · ouro das festas
+ * verde do canavial e do mangue · azul da Baía de Todos os Santos e do Paraguaçu
+ * azulejo colonial · cal das paredes do casario
+ */
+:root {
+  --massape-900: #24150E;
+  --massape-800: #2E1C13;
+  --massape-700: #3B2418;
+  --massape-600: #5A3A28;
+  --barro-600: #9A4424;
+  --barro-500: #B5532D;
+  --barro-100: #F5E1D6;
+  --dende-500: #E08A1E;
+  --dende-100: #FBEBD3;
+  --ouro-500: #B98A1E;
+  --ouro-300: #E3C46E;
+  --cana-600: #3F6A33;
+  --cana-500: #4E8040;
+  --cana-100: #E3EEDB;
+  --baia-700: #0E5A7A;
+  --baia-500: #1478A0;
+  --baia-100: #DCEEF5;
+  --azulejo-600: #2B4C8C;
+  --ameixa-500: #94507F;
+  --rosa-casario: #D98C8C;
+  --amarelo-casario: #F2C14E;
+
+  --cal-50: #FFFCF6;
+  --cal-100: #F6EFE3;
+  --cal-200: #EDE3D1;
+  --cal-300: #E1D3BC;
+  --cal-400: #C9B79C;
+
+  --tinta-900: #2A1F18;   /* texto principal */
+  --tinta-700: #54453A;   /* texto secundário */
+  --tinta-500: #7D6C5E;   /* texto fraco */
+
+  --ok: #3F6A33;
+  --aviso: #A86A05;
+  --erro: #A33A22;
+
+  /* Séries de gráficos — validadas (CVD/contraste) sobre --cal-50. Ordem fixa. */
+  --serie-1: #B5532D;
+  --serie-2: #1478A0;
+  --serie-3: #B98A1E;
+  --serie-4: #4E8040;
+  --serie-5: #94507F;
+  --serie-outros: #9C8E80;
+
+  --fonte-titulo: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --fonte-texto: 'Work Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --raio-sm: 8px;
+  --raio: 14px;
+  --raio-lg: 22px;
+  --sombra-1: 0 1px 2px rgba(59, 36, 24, .06), 0 1px 1px rgba(59, 36, 24, .04);
+  --sombra-2: 0 6px 18px -6px rgba(59, 36, 24, .18), 0 2px 6px rgba(59, 36, 24, .06);
+  --sombra-3: 0 24px 48px -12px rgba(36, 21, 14, .35);
+
+  --sidebar-w: 264px;
+  --topbar-h: 68px;
+  --foco: 0 0 0 3px rgba(224, 138, 30, .45);
+}
